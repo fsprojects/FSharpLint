@@ -8,8 +8,11 @@ open FSharpLint.Console.Program
 let getErrorsFromOutput (output:string) =
     let splitOutput = output.Split(Array.singleton Environment.NewLine, StringSplitOptions.None)
 
-    set [ for index in 1..splitOutput.Length - 1 do
-            if splitOutput.[index].StartsWith "Error" then yield splitOutput.[index - 1] ]
+    seq { for index in 1..splitOutput.Length - 1 do
+            if splitOutput.[index].StartsWith "Error" then yield splitOutput.[index - 1] }
+
+let getErrorsSetFromOutput (output:string) =
+    Set.ofSeq (getErrorsFromOutput output)
 
 type TemporaryFile(fileContent : string, extension) =
     let filename = Path.ChangeExtension(Path.GetTempFileName(), extension)
@@ -49,7 +52,7 @@ let runMain input =
 
 let main input =
     let (returnCode, output) = runMain input
-    (returnCode, getErrorsFromOutput output)
+    (returnCode, getErrorsSetFromOutput output)
 
 [<TestFixture>]
 type TestConsoleApplication() =
@@ -175,6 +178,28 @@ type TestConsoleApplication() =
         Assert.That(output, Does.Not.Contain warningLabel)
         Assert.That(output, Does.Not.Contain projectOrSolRecommendation)
 
+    [<Test>]
+    member _.``Regression test: favourStaticEmptyFields should not emit duplicate warnings``() =
+        let fileContent = """
+        {
+            "favourStaticEmptyFields": {
+                "enabled": true
+            }
+        }
+        """
+        use config = new TemporaryFile(fileContent, "json")
+
+        let input = """
+        module Program
+
+        let len = List.length []
+        """
+
+        let (returnCode, output) = runMain [| "lint"; "--lint-config"; config.FileName; input |]
+        let errors = getErrorsFromOutput output
+
+        Assert.AreEqual(int ExitCode.Failure, returnCode)
+        Assert.AreEqual(1, Seq.length errors)
 
 [<TestFixture>]
 type TestFileTypeInference() =
