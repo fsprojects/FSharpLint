@@ -54,7 +54,7 @@ let foo a =
         ""
 """
 
-        Assert.IsTrue this.ErrorsExist
+        Assert.AreEqual(1, this.ErrorRanges.Length)
         Assert.IsTrue (this.ErrorMsg.Contains "String.Empty")
 
     [<Test>]
@@ -240,3 +240,14 @@ match foo with
         let result = this.ApplyQuickFix source
 
         Assert.AreEqual(expected, result)
+
+    [<Test>]
+    member this.``duplicate warning regression``() =
+        let source = "module Program
+
+        let len = List.length []"
+
+        this.Parse source
+
+        Assert.AreEqual(this.ErrorRanges.Length, 1)
+
