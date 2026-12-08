@@ -291,6 +291,7 @@ module Lint =
             |> Array.filter (fun warning ->
                 let line = warning.Details.Range.StartLine
                 Suppression.isSuppressed warning.RuleName line suppressionInfo |> not)
+            |> Array.distinctBy (fun warning -> (warning.Details.Range, warning.Details.Message))
             |> Array.iter trySuggest
 
             if cancelHasNotBeenRequested () then
