@@ -73,6 +73,24 @@ module TestApi =
                 Assert.True(false, string err)
 
         [<Test>]
+        member _.``Lint project skips generated files in obj``() =
+            let projectPath = basePath </> "tests" </> "FSharpLint.FunctionalTest.TestedProject" </> "FSharpLint.FunctionalTest.TestedProject.NetCore"
+            let projectFile = projectPath </> "FSharpLint.FunctionalTest.TestedProject.NetCore.fsproj"
+            let lintedFiles = ResizeArray<string>()
+            let recordFile = function
+                | Starting path -> lintedFiles.Add(Path.GetRelativePath(projectPath, path))
+                | _ -> ()
+            let parameters = { OptionalLintParameters.Default with ReportLinterProgress = Some recordFile }
+
+            let result = asyncLintProject parameters projectFile toolsPath |> Async.RunSynchronously
+
+            match result with
+            | LintResult.Success _ ->
+                CollectionAssert.AreEquivalent(Array.singleton "TestHints.fs", lintedFiles)
+            | LintResult.Failure err ->
+                Assert.True(false, string err)
+
+        [<Test>]
         member _.``Lint multi-targeted project``() =
             let projectPath = basePath </> "tests" </> "FSharpLint.FunctionalTest.TestedProject" </> "FSharpLint.FunctionalTest.TestedProject.NetCore"
             let projectFile = projectPath </> "FSharpLint.FunctionalTest.TestedProject.NetCore.fsproj"
