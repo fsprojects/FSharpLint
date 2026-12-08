@@ -436,7 +436,7 @@ module Lint =
 
                     Option.iter (fun func -> func warning) optionalParams.ReceivedWarning
 
-                let checker = FSharpChecker.Create(keepAssemblyContents=true)
+                let checker = FSharpChecker.Create(keepAssemblyContents=true, projectCacheSize=10)
 
                 let parseFilesInProject files projectOptions = async {
                     let lintInformation =
