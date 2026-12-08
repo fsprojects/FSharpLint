@@ -164,8 +164,8 @@ module Lint =
     /// [Obsolete] Lints an entire F# solution by linting all projects specified in the `.sln`, `slnx` or `.slnf` file.
     val lintSolution : optionalParams:OptionalLintParameters -> solutionFilePath:string -> toolsPath:Ionide.ProjInfo.Types.ToolsPath -> LintResult
 
-    /// Keep a builder for each reachable F# project unless FCS is explicitly configured.
-    val internal projectCacheSize : environmentOverride:string -> projectOptions:FSharpProjectOptions -> int option
+    /// Keep a builder for each reachable F# project.
+    val internal projectCacheSize : projectOptions:FSharpProjectOptions -> int
 
     /// Lints an entire F# project by retrieving the files from a given
     /// path to the `.fsproj` file.

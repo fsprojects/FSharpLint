@@ -15,7 +15,7 @@ let private reference (dependency: FSharpProjectOptions) =
 
 [<Test>]
 let ``A standalone project needs one builder`` () =
-    Assert.AreEqual(Some 1, projectCacheSize null (project "Root" [||]))
+    Assert.AreEqual(1, projectCacheSize (project "Root" [||]))
 
 [<Test>]
 let ``Count transitive F# dependencies once and exclude binary references`` () =
@@ -23,8 +23,4 @@ let ``Count transitive F# dependencies once and exclude binary references`` () =
     let reader = DelayedILModuleReader("Other.dll", fun _ -> None)
     let binary = FSharpReferencedProject.PEReference((fun () -> System.DateTime.MinValue), reader)
     let root = project "Root" [| reference (branch "Left"); reference (branch "Right"); binary |]
-    Assert.AreEqual(Some 4, projectCacheSize null root)
-
-[<Test>]
-let ``Leave the cache size to FCS when explicitly configured`` () =
-    Assert.IsTrue(projectCacheSize "10" (project "Root" [||]) |> Option.isNone)
+    Assert.AreEqual(4, projectCacheSize root)
