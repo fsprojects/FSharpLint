@@ -420,6 +420,22 @@ module Lint =
                 Ok Configuration.defaultConfiguration
             | ex -> Error (string ex)
 
+    let internal projectCacheSize environmentOverride projectOptions =
+        if String.IsNullOrEmpty environmentOverride then
+            let projects = HashSet<string>(StringComparer.Ordinal)
+            let rec visit (project: FSharpProjectOptions) =
+                if projects.Add project.ProjectFileName then
+                    for reference in project.ReferencedProjects do
+                        match reference with
+                        | FSharpReferencedProject.FSharpReference(_, dependency) -> visit dependency
+                        | _ -> ()
+
+            visit projectOptions
+            Some projects.Count
+        else
+            // Omit the argument so FCS handles its own environment override.
+            None
+
     /// Lints an entire F# project by retrieving the files from a given
     /// path to the `.fsproj` file.
     let asyncLintProject (optionalParams:OptionalLintParameters) (projectFilePath:string) (toolsPath:Ionide.ProjInfo.Types.ToolsPath) = async {
@@ -436,9 +452,10 @@ module Lint =
 
                     Option.iter (fun func -> func warning) optionalParams.ReceivedWarning
 
-                let checker = FSharpChecker.Create(keepAssemblyContents=true, projectCacheSize=10)
-
                 let parseFilesInProject files projectOptions = async {
+                    let cacheSize = projectCacheSize (Environment.GetEnvironmentVariable "FCS_ProjectCacheSizeDefault") projectOptions
+                    let checker = FSharpChecker.Create(keepAssemblyContents=true, ?projectCacheSize=cacheSize)
+
                     let lintInformation =
                         { Configuration = config
                           CancellationToken = optionalParams.CancellationToken
