@@ -85,8 +85,19 @@ let rec private processExpressions (errorsSoFar: array<WarningDetails>) (args: A
     | [] -> errorsSoFar
 
 let private runner (args: AstNodeRuleParams) =
+    let parentIndex = args.SyntaxArray.[args.NodeIndex].ParentIndex
     match args.AstNode with
-    | AstNode.Expression(expr) -> 
+    // The syntax array also represents else branches and lambda bodies with an extra node.
+    | node when parentIndex <> args.NodeIndex && obj.ReferenceEquals(node, args.SyntaxArray.[parentIndex].Actual) ->
+        Array.empty
+    // Other expression children get their own rule invocation. Only descend manually
+    // into record fields and index arguments, which the syntax array does not visit.
+    | AstNode.Expression((SynExpr.Const _
+                        | SynExpr.ArrayOrList _
+                        | SynExpr.Record _
+                        | SynExpr.AnonRecd _
+                        | SynExpr.DotIndexedGet _
+                        | SynExpr.DotIndexedSet _) as expr) ->
         processExpressions Array.empty args (List.singleton expr)
     | _ -> Array.empty
 
