@@ -73,7 +73,7 @@ module TestApi =
                 Assert.True(false, string err)
 
         [<Test>]
-        member _.``Lint project skips generated files in obj``() =
+        member _.``Lint project skips generated files in obj but lints nested and shared sources``() =
             let projectPath = basePath </> "tests" </> "FSharpLint.FunctionalTest.TestedProject" </> "FSharpLint.FunctionalTest.TestedProject.NetCore"
             let projectFile = projectPath </> "FSharpLint.FunctionalTest.TestedProject.NetCore.fsproj"
             let lintedFiles = ResizeArray<string>()
@@ -86,7 +86,11 @@ module TestApi =
 
             match result with
             | LintResult.Success _ ->
-                CollectionAssert.AreEquivalent(Array.singleton "TestHints.fs", lintedFiles)
+                let expectedFiles =
+                    [| "TestHints.fs"
+                       "src" </> "Obj" </> "Parser.fs"
+                       ".." </> "Shared" </> "OBJ" </> "Parser.fs" |]
+                CollectionAssert.AreEquivalent(expectedFiles, lintedFiles)
             | LintResult.Failure err ->
                 Assert.True(false, string err)
 
