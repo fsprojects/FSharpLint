@@ -446,7 +446,7 @@ module Lint =
                           ReportLinterProgress = projectProgress }
 
                     let projectDirectory = Path.GetDirectoryName projectFilePath
-                    let objDirectory = List.singleton <| IgnoreFiles.parseIgnorePath "obj/"
+                    let objDirectoryPrefix = $"obj{Path.DirectorySeparatorChar}"
                     let configuredIgnores =
                         config.ignoreFiles
                         |> Option.defaultValue Array.empty
@@ -454,7 +454,8 @@ module Lint =
                         |> Array.toList
 
                     let isIgnoredFile filePath =
-                        IgnoreFiles.shouldFileBeIgnored objDirectory (Path.GetRelativePath(projectDirectory, filePath))
+                        let relativePath = Path.GetRelativePath(projectDirectory, filePath)
+                        relativePath.StartsWith(objDirectoryPrefix, StringComparison.OrdinalIgnoreCase)
                         || IgnoreFiles.shouldFileBeIgnored configuredIgnores filePath
 
                     let! parsedFiles =
