@@ -445,12 +445,18 @@ module Lint =
                           ErrorReceived = warningReceived
                           ReportLinterProgress = projectProgress }
 
-                    let isIgnoredFile filePath =
+                    let projectDirectory = Path.GetDirectoryName projectFilePath
+                    let objDirectoryPrefix = $"obj{Path.DirectorySeparatorChar}"
+                    let configuredIgnores =
                         config.ignoreFiles
-                        |> Option.map (fun ignoreFiles ->
-                            let parsedIgnoreFiles = ignoreFiles |> Array.map IgnoreFiles.parseIgnorePath |> Array.toList
-                            Configuration.IgnoreFiles.shouldFileBeIgnored parsedIgnoreFiles filePath)
-                        |> Option.defaultValue false
+                        |> Option.defaultValue Array.empty
+                        |> Array.map IgnoreFiles.parseIgnorePath
+                        |> Array.toList
+
+                    let isIgnoredFile filePath =
+                        let relativePath = Path.GetRelativePath(projectDirectory, filePath)
+                        relativePath.StartsWith(objDirectoryPrefix, StringComparison.OrdinalIgnoreCase)
+                        || IgnoreFiles.shouldFileBeIgnored configuredIgnores filePath
 
                     let! parsedFiles =
                         files

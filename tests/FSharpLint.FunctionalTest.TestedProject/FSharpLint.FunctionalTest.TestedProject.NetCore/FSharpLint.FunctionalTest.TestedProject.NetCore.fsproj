@@ -4,6 +4,8 @@
     <TargetFramework>netcoreapp3.1</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="src/Obj/Parser.fs" />
+    <Compile Include="../Shared/OBJ/Parser.fs" />
     <Compile Include="TestHints.fs" />
   </ItemGroup>
 </Project>
