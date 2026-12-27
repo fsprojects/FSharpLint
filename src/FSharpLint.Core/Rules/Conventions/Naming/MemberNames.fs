@@ -1,6 +1,7 @@
 module FSharpLint.Rules.MemberNames
 
 open FSharp.Compiler.Syntax
+open FSharp.Compiler.SyntaxTrivia
 open FSharpLint.Framework.Ast
 open FSharpLint.Framework.AstInfo
 open FSharpLint.Framework.Rules
@@ -23,10 +24,16 @@ let rule config =
                 | AstNode.MemberDefinition (SynMemberDefn.Interface _) -> true
                 | _ -> false) parents
 
+        // An overriding member has to keep the name of the member it overrides.
+        let isOverride (trivia: SynBindingTrivia) =
+            match trivia.LeadingKeyword with
+            | SynLeadingKeyword.Override _ -> true
+            | _ -> false
+
         match args.AstNode with
-        | AstNode.Binding(SynBinding(_, _, _, _, attributes, _, valData, pattern, _, _, _, _, _)) ->
+        | AstNode.Binding(SynBinding(_, _, _, _, attributes, _, valData, pattern, _, _, _, _, trivia)) ->
             let parents = args.GetParents 3
-            if not (isLiteral attributes) && not (isImplementingInterface parents) then
+            if not (isLiteral attributes) && not (isImplementingInterface parents) && not (isOverride trivia) then
                 match identifierTypeFromValData valData with
                 | Member | Property ->
                     getPatternIdents AccessControlLevel.Private getMemberIdents true pattern
