@@ -34,6 +34,39 @@ type ICallback =
 """
         Assert.IsTrue(this.ErrorExistsAt(5, 13))
 
+    /// Regression test for https://github.com/fsprojects/FSharpLint/issues/712
+    [<Test>]
+    member this.IgnoreOverriddenMember() =
+        this.Parse """
+module Program
+
+type Cat() =
+    override this.ToString() = "Cat"
+"""
+        this.AssertNoWarnings()
+
+    [<Test>]
+    member this.IgnoreOverriddenProperty() =
+        this.Parse """
+module Program
+
+type CatException() =
+    inherit System.Exception()
+    override this.Message = "Cat"
+"""
+        this.AssertNoWarnings()
+
+    [<Test>]
+    member this.CheckNewMemberNextToOverride() =
+        this.Parse """
+module Program
+
+type Cat() =
+    override this.ToString() = "Cat"
+    member this.Print() = ()
+"""
+        Assert.IsTrue(this.ErrorExistsAt(6, 16))
+
 [<TestFixture>]
 type TestConventionsMemberNames() =
     inherit TestAstNodeRuleBase.TestAstNodeRuleBase(MemberNames.rule config)
