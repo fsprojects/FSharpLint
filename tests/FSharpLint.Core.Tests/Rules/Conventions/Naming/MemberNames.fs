@@ -12,6 +12,29 @@ let config =
       Suffix = None }
 
 [<TestFixture>]
+type TestCamelCaseMemberNames() =
+    inherit TestAstNodeRuleBase.TestAstNodeRuleBase(MemberNames.rule { config with Naming = Some NamingCase.CamelCase })
+
+    [<Test>]
+    member this.IgnoreGeneratedDelegateInvoke() =
+        this.Parse """
+module Program
+
+type Callback<'a> = delegate of string * 'a -> unit
+"""
+        this.AssertNoWarnings()
+
+    [<Test>]
+    member this.CheckExplicitInvoke() =
+        this.Parse """
+module Program
+
+type ICallback =
+    abstract Invoke: string -> unit
+"""
+        Assert.IsTrue(this.ErrorExistsAt(5, 13))
+
+[<TestFixture>]
 type TestConventionsMemberNames() =
     inherit TestAstNodeRuleBase.TestAstNodeRuleBase(MemberNames.rule config)
 

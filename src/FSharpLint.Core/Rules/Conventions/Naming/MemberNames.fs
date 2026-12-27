@@ -36,7 +36,11 @@ let rule config =
         | AstNode.MemberDefinition(memberDef) ->
             match memberDef with
             | SynMemberDefn.AbstractSlot(SynValSig(_, SynIdent(identifier, _), _, _, _, _, _, _, _, _, _, _), _, _, _) ->
-                Array.singleton (identifier, identifier.idText, None)
+                match args.GetParents 1 with
+                // The compiler generates the Invoke slot for a delegate declaration.
+                | [ AstNode.TypeDefinition(SynTypeDefn(typeRepr = SynTypeDefnRepr.ObjectModel(kind = SynTypeDefnKind.Delegate _))) ] ->
+                    Array.empty
+                | _ -> Array.singleton (identifier, identifier.idText, None)
             | _ -> Array.empty
         | _ -> Array.empty
 
