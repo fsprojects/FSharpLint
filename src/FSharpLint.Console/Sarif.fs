@@ -80,7 +80,7 @@ let writeReport (results: Suggestion.LintWarning list) (codeRoot: string option)
                 Result(
                     RuleId = reportDescriptor.Id,
                     Level = FailureLevel.Warning,
-                    Locations = [| location |],
+                    Locations = Array.singleton location,
                     Message = msg
                 )
 
