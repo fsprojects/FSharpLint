@@ -33,7 +33,7 @@ let rule config =
         match args.AstNode with
         | AstNode.Binding(SynBinding(_, _, _, _, attributes, _, valData, pattern, _, _, _, _, trivia)) ->
             let parents = args.GetParents 3
-            if not (isLiteral attributes) && not (isImplementingInterface parents) && not (isOverride trivia) then
+            if not (isLiteral attributes || isImplementingInterface parents || isOverride trivia) then
                 match identifierTypeFromValData valData with
                 | Member | Property ->
                     getPatternIdents AccessControlLevel.Private getMemberIdents true pattern
