@@ -420,6 +420,18 @@ module Lint =
                 Ok Configuration.defaultConfiguration
             | ex -> Error (string ex)
 
+    let internal projectCacheSize projectOptions =
+        let projects = HashSet<string>(StringComparer.Ordinal)
+        let rec visit (project: FSharpProjectOptions) =
+            if projects.Add project.ProjectFileName then
+                for reference in project.ReferencedProjects do
+                    match reference with
+                    | FSharpReferencedProject.FSharpReference(_, dependency) -> visit dependency
+                    | _ -> ()
+
+        visit projectOptions
+        projects.Count
+
     /// Lints an entire F# project by retrieving the files from a given
     /// path to the `.fsproj` file.
     let asyncLintProject (optionalParams:OptionalLintParameters) (projectFilePath:string) (toolsPath:Ionide.ProjInfo.Types.ToolsPath) = async {
@@ -436,9 +448,9 @@ module Lint =
 
                     Option.iter (fun func -> func warning) optionalParams.ReceivedWarning
 
-                let checker = FSharpChecker.Create(keepAssemblyContents=true)
-
                 let parseFilesInProject files projectOptions = async {
+                    let checker = FSharpChecker.Create(keepAssemblyContents=true, projectCacheSize=projectCacheSize projectOptions)
+
                     let lintInformation =
                         { Configuration = config
                           CancellationToken = optionalParams.CancellationToken

@@ -17,3 +17,5 @@ Install as tool to specific directory: `dotnet tool install --tool-path <my_dire
 The console application is a wrapper around the linter. For basic usage, just run `dotnet fsharplint lint <input>`, where `input` can be an fsproj, sln, fs, fsx file, or a string of source code.
 
 Run `dotnet fsharplint --help` for full usage information.
+
+When linting a project (including as part of a solution), FSharpLint sizes the compiler's project cache for the project and its transitive F# project references.
